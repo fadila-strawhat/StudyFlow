@@ -1,12 +1,36 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth.views import LoginView
+from django.contrib import messages
+from django.urls import Resolver404, resolve, reverse
 from django.views.decorators.http import require_POST
+from urllib.parse import urlsplit
 
 from django.contrib.auth.models import User
 from django.contrib.auth import login
 
 from .models import Assignment
 from .forms import AssignmentForm
+
+
+class StudyFlowLoginView(LoginView):
+    """Return safely home when login interrupted a POST-only card action."""
+
+    def get_success_url(self):
+        redirect_url = self.get_redirect_url()
+        if redirect_url:
+            try:
+                target = resolve(urlsplit(redirect_url).path)
+            except Resolver404:
+                pass
+            else:
+                if target.url_name in {'complete_assignment', 'delete_assignment'}:
+                    messages.info(
+                        self.request,
+                        'You are signed in. Click the assignment action again to finish.',
+                    )
+                    return reverse('home')
+        return super().get_success_url()
 
 def home(request):
     assignments = (

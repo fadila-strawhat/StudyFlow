@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>StudyFlow</title>
-    <link rel="stylesheet" href="{% static 'app/style.css' %}?v=20260922-profile">
+    <link rel="stylesheet" href="{% static 'app/style.css' %}?v=20261229-delete-login">
 </head>
 <body class="dashboard">
     {% include 'includes/navbar.html' %}
@@ -14,6 +14,13 @@
             <h1>Welcome to StudyFlow &#128075;</h1>
             <p>Keep track of your assignments and stay on top of your studies.</p>
         </section>
+        {% if messages %}
+            <div class="flash-messages" aria-live="polite">
+                {% for message in messages %}
+                    <p class="flash-message" role="status">{{ message }}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
         <div class="section-title">
             <h2 id="assignments-heading">My Assignments</h2>
             {% if user.is_authenticated %}

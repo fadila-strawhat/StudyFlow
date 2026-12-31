@@ -166,14 +166,7 @@ body {
     color: #6b7280;
 }
 
-form {
-    background: white;
-    padding: 30px;
-    border-radius: 15px;
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.06);
-    max-width: 700px;
-    margin: 0 auto;
-}
+
 
 form label {
     display: block;
@@ -403,22 +396,76 @@ form select:focus {
 .dashboard .card-action { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; margin: 0; padding: 8px; border: 0; border-radius: 10px; background: #f5f4fc; color: #49476c; cursor: pointer; text-decoration: none; transition: background .2s ease; }
 .dashboard .card-action:hover { background: #e9e6ff; transform: none; opacity: 1; }
 .dashboard .complete-action:hover { background: #e8f8e8; color: #247a34; }
+.dashboard .complete-action.is-completed { background: #e8f8e8; color: #247a34; }
+.dashboard .complete-action.is-completed:hover { background: #d7f1d9; }
 .dashboard .delete-action:hover { background: #ffe3e7; color: #c5233a; }
 .dashboard a:focus-visible, .dashboard button:focus-visible { outline: 3px solid #7867f5; outline-offset: 3px; }
 .dashboard .empty { grid-column: 1 / -1; }
+.dashboard .empty {
+    padding: 42px 24px;
+    border: 1px solid #e6e6ef;
+}
+.dashboard .empty-icon {
+    display: grid;
+    place-items: center;
+    width: 58px;
+    height: 58px;
+    margin: 0 auto 16px;
+    border-radius: 17px;
+    background: #eeecff;
+    font-size: 30px;
+}
+.dashboard .empty h3 { margin-bottom: 8px; color: #252044; font-size: 23px; }
+.dashboard .empty p { margin: 0 0 36px; }
+.dashboard .empty .add-button { display: inline-block; margin-top: 12px; }
+.dashboard .empty .empty-login { margin-top: 18px; }
+.dashboard .empty-login a { color: #4f46e5; font-weight: 600; }
 @media (max-width: 1050px) {
     .dashboard .assignment-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 650px) {
-    .dashboard .navbar { padding: 24px 7%; }
-    .dashboard .container { margin-top: 24px; }
-    .dashboard .hero { padding: 30px 24px; margin-bottom: 30px; }
+    .navbar { padding: 14px 5%; gap: 12px; }
+    .navbar .logo { font-size: 21px; }
+    .nav-links { gap: 10px; }
+    .nav-profile { gap: 8px; padding: 5px 10px 5px 5px; }
+    .profile-avatar { flex-basis: 34px; height: 34px; }
+    .nav-username { max-width: 92px; }
+    .navbar .nav-logout button { min-height: 40px; padding: 8px 11px; }
+    .container, .dashboard .container { width: 90%; margin: 22px auto 30px; }
+    .hero { padding: 27px 22px; margin-bottom: 25px; border-radius: 16px; }
+    .hero h1 { font-size: 29px; }
+    .hero p { font-size: 16px; line-height: 1.5; }
+    form { width: 100%; margin: 20px auto; padding: 22px 18px; }
+    form label { margin-top: 16px; }
+    form input, form textarea, form select { min-height: 46px; font-size: 16px; }
+    form textarea { min-height: 115px; }
+    form button { min-height: 48px; }
+    .dashboard .navbar { padding: 14px 5%; }
+    .dashboard .logo { gap: 8px; font-size: 22px; }
+    .dashboard .container { margin-top: 22px; }
+    .dashboard .hero { padding: 27px 22px; margin-bottom: 28px; }
     .dashboard .hero p { font-size: 17px; }
-    .dashboard .section-title { flex-wrap: wrap; margin-bottom: 22px; }
+    .dashboard .section-title { align-items: stretch; flex-direction: column; gap: 12px; margin-bottom: 22px; }
     .dashboard .section-title h2 { font-size: 25px; }
-    .dashboard .add-button { font-size: 16px; }
+    .dashboard .add-button { align-self: flex-start; min-height: 46px; font-size: 16px; }
     .dashboard .assignment-grid { grid-template-columns: minmax(0, 1fr); gap: 20px; }
-    .dashboard .assignment-card { padding: 24px; }
+    .dashboard .assignment-card { padding: 20px; }
+    .card-heading { gap: 13px; margin-bottom: 16px; }
+    .assignment-icon { flex-basis: 48px; height: 48px; }
+    .assignment-icon .icon { width: 24px; height: 24px; }
+    .dashboard .assignment-card h3 { font-size: 20px; }
+    .dashboard .assignment-card p { font-size: 16px; }
+    .dashboard .card-description { min-height: 0; margin-bottom: 18px; }
+    .card-footer { margin-top: 16px; }
+    .dashboard .priority, .dashboard .status { padding: 8px 11px; font-size: 14px; }
+}
+
+@media (max-width: 380px) {
+    .navbar { align-items: flex-start; }
+    .nav-links { justify-content: flex-end; gap: 8px; }
+    .nav-profile { max-width: 145px; }
+    .nav-username { max-width: 68px; }
+    .dashboard .card-footer { align-items: flex-start; flex-direction: column; }
 }
 
 .card-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
@@ -455,3 +502,105 @@ form .password-toggle:focus-visible { outline: 2px solid #4f46e5; outline-offset
 .password-toggle svg { width: 22px; height: 22px; }
 .password-toggle .eye-slash { display: none; }
 .password-toggle[aria-pressed="true"] .eye-slash { display: block; }
+
+/* Compact dashboard sorting control */
+.dashboard .sorting-form {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    width: auto;
+    max-width: none;
+    margin: 0 0 20px;
+    padding: 0;
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+.dashboard .sorting-form label {
+    display: inline-block;
+    margin: 0;
+    color: #777b91;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.dashboard .sorting-form select {
+    width: auto;
+    min-width: 130px;
+    padding: 8px 30px 8px 12px;
+    border: 1px solid #e6e6ef;
+    border-radius: 8px;
+    background: #fff;
+    color: #303654;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.dashboard .sorting-form select:focus {
+    border-color: #7867f5;
+    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.10);
+}
+
+.dashboard .sorting-form button {
+    width: auto;
+    min-height: 38px;
+    margin: 0;
+    padding: 8px 16px;
+    border: 1px solid #4f46e5;
+    border-radius: 9px;
+    background: #4f46e5;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1;
+    box-shadow: 0 2px 5px rgba(79, 70, 229, .16);
+    transition: background .18s ease, box-shadow .18s ease, transform .18s ease;
+}
+
+.dashboard .sorting-form button:hover {
+    background: #3f36c7;
+    box-shadow: 0 4px 9px rgba(79, 70, 229, .2);
+    transform: translateY(-1px);
+    opacity: 1;
+}
+
+.dashboard .sorting-form button:focus-visible {
+    outline: 3px solid rgba(79, 70, 229, .28);
+    outline-offset: 2px;
+}
+
+.dashboard .completed-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: #555b74;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.dashboard .toggle-check {
+    display: grid;
+    place-items: center;
+    width: 19px;
+    height: 19px;
+    border: 1.5px solid #b8bbca;
+    border-radius: 5px;
+    background: #fff;
+    color: #fff;
+    font-size: 13px;
+}
+
+.dashboard .completed-toggle.is-active { color: #4338ca; }
+.dashboard .completed-toggle.is-active .toggle-check { border-color: #4f46e5; background: #4f46e5; }
+.dashboard .completed-toggle:focus-visible { outline: 3px solid rgba(79, 70, 229, .28); outline-offset: 3px; }
+
+@media (max-width: 650px) {
+    .dashboard .sorting-form {
+        justify-content: flex-start;
+        margin-bottom: 18px;
+    }
+}

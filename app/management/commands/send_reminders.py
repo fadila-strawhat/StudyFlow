@@ -4,6 +4,7 @@ from django.conf import settings
 from django.core.mail import send_mail
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
+from django.utils.html import format_html
 from django.utils import timezone
 
 from app.models import Assignment
@@ -62,20 +63,45 @@ class Command(BaseCommand):
                     if not owner or not owner.is_active or not owner.email:
                         continue
 
-                    due = assignment.get_due_datetime().strftime(
-                        '%d %b %Y at %H:%M %Z'
+                    due_datetime = timezone.localtime(
+                        assignment.get_due_datetime()
+                    )
+                    hour = due_datetime.strftime('%I').lstrip('0') or '12'
+                    due = (
+                        f'{due_datetime.day} '
+                        f'{due_datetime.strftime("%B %Y")} at '
+                        f'{hour}:{due_datetime.minute:02d} '
+                        f'{due_datetime.strftime("%p")}'
+                    )
+
+                    text_message = (
+                        f'Hi {owner.username},\n\n'
+                        'Just a little reminder from StudyFlow: '
+                        f'your assignment "{assignment.title}" '
+                        f'is due on {due}.\n\n'
+                        "You've got this! Don't let that deadline sneak up on you. \U0001F4DA\n\n"
+                        'A little progress today saves a lot of panic tomorrow.\n\n'
+                        'Keep going,\n\n'
+                        'The StudyFlow Team \u2728'
+                    )
+                    html_message = format_html(
+                        '<p>Hi {},</p>'
+                        '<p>Just a little reminder from StudyFlow: your assignment '
+                        '<strong>"{}"</strong> is due on <strong>{}</strong>.</p>'
+                        '<p>You've got this! Don't let that deadline sneak up on you. \U0001F4DA</p>'
+                        '<p><strong>A little progress today saves a lot of panic tomorrow.</strong></p>'
+                        '<p>Keep going,<br><br>The StudyFlow Team \u2728</p>',
+                        owner.username,
+                        assignment.title,
+                        due,
                     )
 
                     count = send_mail(
                         'StudyFlow assignment reminder',
-                        f'Hi {owner.username},\n\n'
-                        f'Your assignment "{assignment.title}" '
-                        f'is due on {due}.\n\n'
-                        f'To stop this reminder, choose '
-                        '"No reminder" when editing the assignment.\n\n'
-                        'StudyFlow',
+                        text_message,
                         settings.DEFAULT_FROM_EMAIL,
                         [owner.email],
+                        html_message=html_message,
                     )
 
                     if count != 1:

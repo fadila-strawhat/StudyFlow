@@ -476,6 +476,7 @@ form select:focus {
 form .errorlist { margin: 12px 0; padding-left: 20px; color: #bd1735; }
 
 .password-field { position: relative; }
+.password-help { margin-top: 8px; color: #716a89; font-size: 13px; line-height: 1.5; }
 .password-field input { padding-right: 56px; }
 form .password-toggle {
     position: absolute;

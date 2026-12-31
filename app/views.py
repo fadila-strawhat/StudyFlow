@@ -8,6 +8,8 @@ from urllib.parse import urlsplit
 
 from django.contrib.auth.models import User
 from django.contrib.auth import login
+from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError
 
 from .models import Assignment
 from .forms import AssignmentForm
@@ -126,6 +128,14 @@ def signup(request):
         if password != confirm_password:
             return render(request, 'signup.html', {
                 'error': 'Passwords do not match.'
+            })
+
+        user = User(username=username, email=email)
+        try:
+            validate_password(password, user=user)
+        except ValidationError as error:
+            return render(request, 'signup.html', {
+                'error': ' '.join(error.messages),
             })
 
         if User.objects.filter(username=username).exists():

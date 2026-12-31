@@ -4,7 +4,7 @@
 <html>
 <head>
     <title>Sign Up | StudyFlow</title>
-    <link rel="stylesheet" href="{% static 'app/style.css' %}?v=20260922-password">
+    <link rel="stylesheet" href="{% static 'app/style.css' %}?v=20270101-strong-password">
     <script src="{% static 'app/password-toggle.js' %}" defer></script>
 </head>
 
@@ -48,14 +48,20 @@
                 type="password"
                 id="password"
                 name="password"
+                minlength="8"
+                pattern="(?=.*[A-Z])(?=.*[0-9])(?=.*[^A-Za-z0-9]).{8,}"
+                title="Use at least 8 characters with a capital letter, a number, and a symbol."
+                autocomplete="new-password"
                 required
             >
+            <p class="password-help">Use at least 8 characters, including a capital letter, a number, and a symbol.</p>
 
             <label for="confirm_password">Confirm Password</label>
             <input
                 type="password"
                 id="confirm_password"
                 name="confirm_password"
+                autocomplete="new-password"
                 required
             >
 

@@ -33,6 +33,22 @@ class ReminderTests(TestCase):
         self.assignment.refresh_from_db()
         self.assertIsNotNone(self.assignment.reminder_sent_at)
 
+    def test_sends_when_scheduler_runs_shortly_before_reminder_time(self):
+        due = timezone.localtime(self.now + timedelta(minutes=58))
+        self.assignment.due_date = due.date()
+        self.assignment.due_time = due.time().replace(tzinfo=None)
+        self.assignment.save()
+        self.run_job()
+        self.assertEqual(len(mail.outbox), 1)
+
+    def test_does_not_send_before_scheduler_grace_window(self):
+        due = timezone.localtime(self.now + timedelta(minutes=81))
+        self.assignment.due_date = due.date()
+        self.assignment.due_time = due.time().replace(tzinfo=None)
+        self.assignment.save()
+        self.run_job()
+        self.assertEqual(len(mail.outbox), 0)
+
     def test_skips_completed_disabled_future_and_overdue(self):
         for changes in [{'completed': True}, {'reminder': 'none'},
                         {'due_date': timezone.localdate() + timedelta(days=5)},

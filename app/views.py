@@ -11,6 +11,7 @@ from django.contrib.auth import login
 
 from .models import Assignment
 from .forms import AssignmentForm
+from django.db.models import Case, When, Value, IntegerField
 
 
 class StudyFlowLoginView(LoginView):
@@ -38,8 +39,27 @@ def home(request):
         if request.user.is_authenticated else Assignment.objects.none()
     )
 
+    sort_by = request.GET.get('sort', 'due_date')
+
+    if sort_by == 'priority':
+        assignments = assignments.annotate(
+            priority_order=Case(
+                When(priority__iexact='high', then=Value(1)),
+                When(priority__iexact='medium', then=Value(2)),
+                When(priority__iexact='low', then=Value(3)),
+                default=Value(4),
+                output_field=IntegerField(),
+            )
+        ).order_by('priority_order', 'due_date', 'due_time')
+    elif sort_by == 'completed':
+        assignments = assignments.filter(completed=True).order_by('due_date', 'due_time')
+    else:
+        sort_by = 'due_date'
+        assignments = assignments.order_by('due_date', 'due_time')
+
     return render(request, 'home.html', {
-        'assignments': assignments
+        'assignments': assignments,
+        'sort_by': sort_by,
     })
 
 @login_required(login_url='login')
@@ -58,8 +78,8 @@ def complete_assignment(request, id):
 
     assignment = get_object_or_404(Assignment, id=id, owner=request.user)
 
-    assignment.completed = True
-    assignment.save()
+    assignment.completed = not assignment.completed
+    assignment.save(update_fields=['completed'])
 
     return redirect('home')
 

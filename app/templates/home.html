@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>StudyFlow</title>
-    <link rel="stylesheet" href="{% static 'app/style.css' %}?v=20261229-delete-login">
+    <link rel="stylesheet" href="{% static 'app/style.css' %}?v=20270101-priority-autosort">
 </head>
 <body class="dashboard">
     {% include 'includes/navbar.html' %}
@@ -29,6 +29,30 @@
                 <a href="{% url 'signup' %}" class="add-button">Sign up to add assignments</a>
             {% endif %}
         </div>
+        <form method="GET" class="sorting-form">
+    <label for="sort">Sort assignments by:</label>
+
+    <select name="sort" id="sort" onchange="this.form.requestSubmit()">
+        <option value="due_date"
+            {% if sort_by == 'due_date' %}selected{% endif %}>
+            Due Date
+        </option>
+
+        <option value="priority"
+            {% if sort_by == 'priority' %}selected{% endif %}>
+            Priority
+        </option>
+
+    </select>
+
+    <button type="submit">Apply</button>
+    <a class="completed-toggle{% if sort_by == 'completed' %} is-active{% endif %}"
+       role="checkbox" aria-checked="{% if sort_by == 'completed' %}true{% else %}false{% endif %}"
+       href="?sort={% if sort_by == 'completed' %}due_date{% else %}completed{% endif %}">
+        <span class="toggle-check" aria-hidden="true">{% if sort_by == 'completed' %}&#10003;{% endif %}</span>
+        Completed
+    </a>
+</form>
         <section class="assignment-grid" aria-labelledby="assignments-heading">
             {% for assignment in assignments %}
                 <article class="assignment-card">
@@ -48,14 +72,12 @@
                             {% if assignment.completed %}<span class="status status-completed">Completed &#10003;</span>{% endif %}
                         </div>
                         <div class="card-actions">
-                            {% if not assignment.completed %}
-                                <form method="POST" action="{% url 'complete_assignment' assignment.id %}">
-                                    {% csrf_token %}
-                                    <button type="submit" class="card-action complete-action" aria-label="Mark {{ assignment.title }} as complete" title="Mark as complete">{% include 'includes/icon.html' with name='check' %}</button>
-                                </form>
-                            {% endif %}
+                            <form method="POST" action="{% url 'complete_assignment' assignment.id %}">
+                                {% csrf_token %}
+                                <button type="submit" class="card-action complete-action{% if assignment.completed %} is-completed{% endif %}" aria-label="{% if assignment.completed %}Mark {{ assignment.title }} as incomplete{% else %}Mark {{ assignment.title }} as complete{% endif %}" title="{% if assignment.completed %}Mark as incomplete{% else %}Mark as complete{% endif %}">{% include 'includes/icon.html' with name='check' %}</button>
+                            </form>
                             <a href="{% url 'edit_assignment' assignment.id %}" class="card-action" aria-label="Edit {{ assignment.title }}" title="Edit assignment">{% include 'includes/icon.html' with name='edit' %}</a>
-                            <form method="POST" action="{% url 'delete_assignment' assignment.id %}">
+                            <form method="POST" action="{% url 'delete_assignment' assignment.id %}" onsubmit="return confirm('Are you sure you want to delete this assignment?');">
                                 {% csrf_token %}
                                 <button type="submit" class="card-action delete-action" aria-label="Delete {{ assignment.title }}" title="Delete assignment">{% include 'includes/icon.html' with name='trash' %}</button>
                             </form>
@@ -65,10 +87,22 @@
             {% empty %}
                 <div class="empty">
                     {% if user.is_authenticated %}
-                        <p>You don't have any assignments yet &#128218;</p>
+                        {% if sort_by == 'completed' %}
+                            <span class="empty-icon" aria-hidden="true">&#9989;</span>
+                            <h3>No completed assignments yet</h3>
+                            <p>Future you is counting on present you!</p>
+                        {% else %}
+                            <span class="empty-icon" aria-hidden="true">&#128218;</span>
+                            <h3>Your study space is ready</h3>
+                            <p>Add your first assignment and keep its deadline in view.</p>
+                            <a href="{% url 'add_assignment' %}" class="add-button">+ Add Assignment</a>
+                        {% endif %}
                     {% else %}
+                        <span class="empty-icon" aria-hidden="true">&#128218;</span>
+                        <h3>Make room for your next big idea</h3>
                         <p>Create an account to add and manage your assignments.</p>
-                        <p>Already have an account? <a href="{% url 'login' %}">Log in</a></p>
+                        <a href="{% url 'signup' %}" class="add-button">Sign up to get started</a>
+                        <p class="empty-login">Already have an account? <a href="{% url 'login' %}">Log in</a></p>
                     {% endif %}
                 </div>
             {% endfor %}

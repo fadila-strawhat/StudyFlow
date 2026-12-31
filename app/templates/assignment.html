@@ -5,10 +5,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Add Assignment| StudyFlow</title>
-    <link rel="stylesheet" href="{% static 'app/style.css' %}?v=20260922-profile">
+    <link rel="stylesheet" href="{% static 'app/style.css' %}?v=20261231-future-due">
 </head>
 <body>
-     {% include 'includes/navbar.html' %}
+    {% include 'includes/navbar.html' %}
 
     <main class="container">
 
@@ -24,6 +24,22 @@
         </form>
 
     </main>
+
+    <script>
+        const dueDateInput = document.getElementById('id_due_date');
+        const dueTimeInput = document.getElementById('id_due_time');
+        const localToday = () => {
+            const now = new Date();
+            return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+        };
+        const updateDueTimeMinimum = () => {
+            dueTimeInput.min = dueDateInput.value === localToday()
+                ? new Date().toTimeString().slice(0, 5) : '';
+        };
+        dueDateInput.addEventListener('change', updateDueTimeMinimum);
+        dueDateInput.addEventListener('input', updateDueTimeMinimum);
+        updateDueTimeMinimum();
+    </script>
 
 </body>
 </html>

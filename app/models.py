@@ -37,7 +37,6 @@ class Assignment(models.Model):
         choices=REMINDER_CHOICES,
         default='1_hour'
     )
-    completed = models.BooleanField(default=False)
     def __str__(self):
         return self.title
 

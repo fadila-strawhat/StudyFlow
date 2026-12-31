@@ -1,8 +1,9 @@
-from datetime import time
+from datetime import time, timedelta
 
 from django.test import TestCase
 from django.contrib.auth.models import User
 from django.urls import reverse
+from django.utils import timezone
 
 from .models import Assignment
 
@@ -97,14 +98,32 @@ class AssignmentPrivacyTests(TestCase):
 
     def test_owner_can_complete_and_delete_only_by_post(self):
         self.client.force_login(self.owner)
-        for route in ['complete_assignment', 'delete_assignment']:
-            url = reverse(route, args=[self.assignment.pk])
-            self.assertEqual(self.client.get(url).status_code, 405)
-            self.assertRedirects(self.client.post(url), reverse('home'))
-            if route == 'complete_assignment':
-                self.assignment.refresh_from_db()
-                self.assertTrue(self.assignment.completed)
+        complete_url = reverse('complete_assignment', args=[self.assignment.pk])
+        self.assertEqual(self.client.get(complete_url).status_code, 405)
+        self.assertRedirects(self.client.post(complete_url), reverse('home'))
+        self.assignment.refresh_from_db()
+        self.assertTrue(self.assignment.completed)
+        self.assertRedirects(self.client.post(complete_url), reverse('home'))
+        self.assignment.refresh_from_db()
+        self.assertFalse(self.assignment.completed)
+
+        delete_url = reverse('delete_assignment', args=[self.assignment.pk])
+        self.assertEqual(self.client.get(delete_url).status_code, 405)
+        self.assertRedirects(self.client.post(delete_url), reverse('home'))
         self.assertFalse(Assignment.objects.exists())
+
+    def test_priority_sort_orders_high_then_medium_then_low(self):
+        self.client.force_login(self.owner)
+        for title, priority in [('Low item', 'low'), ('Medium item', 'medium'), ('High item', 'high')]:
+            Assignment.objects.create(
+                owner=self.owner, title=title, description='', due_date='2026-10-15',
+                due_time='09:00', priority=priority,
+            )
+        response = self.client.get(reverse('home'), {'sort': 'priority'})
+        self.assertEqual(
+            [item.priority for item in response.context['assignments']],
+            ['high', 'medium', 'medium', 'low'],
+        )
 
     def test_navbar_and_logout(self):
         for route in ['home', 'signup', 'login']:
@@ -126,7 +145,7 @@ class AssignmentFormTests(TestCase):
         self.data = {
             'title': 'Database report',
             'description': 'Normalize the database.',
-            'due_date': '2026-10-15',
+            'due_date': (timezone.localdate() + timedelta(days=30)).isoformat(),
             'due_time': '23:59',
             'priority': 'high',
             'reminder': '1_day',
@@ -167,3 +186,15 @@ class AssignmentFormTests(TestCase):
                 self.assertIn(field, response.context['form'].errors)
                 self.assertContains(response, 'Database report')
                 self.assertFalse(Assignment.objects.exists())
+
+    def test_rejects_past_due_date_and_time(self):
+        past = timezone.localtime(timezone.now() - timedelta(hours=1))
+        response = self.client.post(reverse('add_assignment'), {
+            **self.data,
+            'due_date': past.date().isoformat(),
+            'due_time': past.time().replace(tzinfo=None).strftime('%H:%M'),
+        })
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('due_date', response.context['form'].errors)
+        self.assertIn('due_time', response.context['form'].errors)
+        self.assertFalse(Assignment.objects.exists())

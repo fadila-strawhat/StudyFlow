@@ -88,7 +88,7 @@ class Command(BaseCommand):
                         '<p>Hi {},</p>'
                         '<p>Just a little reminder from StudyFlow: your assignment '
                         '<strong>"{}"</strong> is due on <strong>{}</strong>.</p>'
-                        '<p>You've got this! Don't let that deadline sneak up on you. \U0001F4DA</p>'
+                        "<p>You've got this! Don't let that deadline sneak up on you. \U0001F4DA</p>"
                         '<p><strong>A little progress today saves a lot of panic tomorrow.</strong></p>'
                         '<p>Keep going,<br><br>The StudyFlow Team \u2728</p>',
                         owner.username,
